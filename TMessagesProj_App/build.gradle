@@ -287,3 +287,4 @@ telegramApp {
     }
 }
 
+apply from: rootProject.file('quietgram.gradle')
