@@ -40,7 +40,7 @@ defaults:
 jobs:
   build:
     name: Build
-    if: github.event_name != 'workflow_dispatch' || inputs.mode == 'verify'
+    if: github.repository == 'forkgram/TelegramAndroid' && (github.event_name != 'workflow_dispatch' || inputs.mode == 'verify')
     runs-on: ubuntu-24.04
     outputs:
       mode: ${{ steps.mode.outputs.mode }}
@@ -117,7 +117,7 @@ jobs:
   sign:
     name: Sign APK
     needs: build
-    if: github.ref == 'refs/heads/dev' && needs.build.outputs.mode != 'ci'
+    if: github.repository == 'forkgram/TelegramAndroid' && github.ref == 'refs/heads/dev' && needs.build.outputs.mode != 'ci'
     runs-on: ubuntu-24.04
     environment: android-signing
     steps:
@@ -184,7 +184,7 @@ jobs:
   publish-telegram:
     name: Publish to Telegram
     needs: [build, sign]
-    if: contains(fromJSON('["release", "optional"]'), needs.build.outputs.mode)
+    if: github.repository == 'forkgram/TelegramAndroid' && contains(fromJSON('["release", "optional"]'), needs.build.outputs.mode)
     runs-on: ubuntu-24.04
     environment: android-telegram
     concurrency:
@@ -240,6 +240,7 @@ jobs:
   retry-optional:
     name: Recover signed optional APK
     if: >-
+      github.repository == 'forkgram/TelegramAndroid' &&
       github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/dev' &&
       (inputs.mode == 'optional-preflight' || inputs.mode == 'optional-publish')
@@ -305,6 +306,7 @@ jobs:
   reconcile-optional:
     name: Reconcile existing optional APK
     if: >-
+      github.repository == 'forkgram/TelegramAndroid' &&
       github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/dev' &&
       inputs.mode == 'optional-reconcile'
@@ -389,7 +391,7 @@ jobs:
   attest:
     name: Attest release APK
     needs: [build, sign]
-    if: needs.build.outputs.mode == 'release'
+    if: github.repository == 'forkgram/TelegramAndroid' && needs.build.outputs.mode == 'release'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -407,6 +409,7 @@ jobs:
   release:
     name: Create GitHub release draft
     needs: [sign, publish-telegram, attest]
+    if: github.repository == 'forkgram/TelegramAndroid'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
