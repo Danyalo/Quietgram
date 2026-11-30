@@ -50,7 +50,7 @@ jobs:
           ORG_GRADLE_PROJECT_APP_ID: ${{ secrets.APP_ID }}
           ORG_GRADLE_PROJECT_APP_HASH: ${{ secrets.APP_HASH }}
           ORG_GRADLE_PROJECT_CHECK_UPDATES: '0'
-          ORG_GRADLE_PROJECT_QUIETGRAM_VERSION_CODE: '1'
+          ORG_GRADLE_PROJECT_QUIETGRAM_VERSION_CODE: '2'
         run: |
           python3 - <<'PY'
           import os, re, subprocess
@@ -66,7 +66,7 @@ jobs:
               './gradlew', '--no-daemon', ':TMessagesProj_App:assembleAfatFd_v8aRelease',
               '-Parm64-v8a', '-x', 'buildNativeDeps',
               '-PAPP_ID=' + app_id, '-PAPP_HASH=' + app_hash,
-              '-PCHECK_UPDATES=0', '-PQUIETGRAM_VERSION_CODE=1',
+              '-PCHECK_UPDATES=0', '-PQUIETGRAM_VERSION_CODE=2',
           ])
           raise SystemExit(result.returncode)
           PY
@@ -80,7 +80,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           text = Path('candidate/packaging.txt').read_text()
-          for required in ["name='io.github.danyalo.quietgram'", "versionCode='1'", "application-label:'Quietgram'", "native-code: 'arm64-v8a'"]:
+          for required in ["name='io.github.danyalo.quietgram'", "versionCode='2'", "application-label:'Quietgram'", "native-code: 'arm64-v8a'"]:
               if required not in text:
                   raise SystemExit('Candidate packaging mismatch: ' + required)
           PY
