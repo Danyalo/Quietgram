@@ -8,7 +8,7 @@ The OS-facing app label is a Gradle-generated `quietgram_app_name` resource. Kee
 
 ## Candidate pipeline
 
-`.github/workflows/quietgram-apk.yml` runs only on pushes to this repository's `quietgram` branch or a manual dispatch. It has read-only repository permissions and does not run on external pull requests. It fetches pinned submodules, builds native dependencies from source, then assembles an unsigned APK. The workflow uses JDK 21, SDK 36, Build Tools 36.0.0, NDK 27.2.12479018 and CMake 3.22.1. Other native host tools and the Rust stable toolchain currently come from the runner; byte-for-byte reproducibility is not yet claimed.
+`.github/workflows/quietgram-apk.yml` runs only on pushes to this repository's `quietgram` branch or a manual dispatch. It has read-only repository permissions and does not run on external pull requests. It fetches pinned submodules, builds native dependencies from source, then assembles an unsigned APK. The workflow uses JDK 21, SDK 36, Build Tools 36.0.0, NDK 27.2.12479018 and CMake 3.22.1. Other native host tools and the Rust stable toolchain currently come from the runner (wallet-engine additionally installs the Rust version pinned in its `rust-toolchain.toml`); byte-for-byte reproducibility is not yet claimed.
 
 `APP_ID` and `APP_HASH` are read from repository Actions secrets. Values are validated without printing them and passed as command-line project properties, so upstream's zero placeholders cannot override them. CI does not modify committed credentials. The candidate artifact includes the unsigned APK, its checksum, packaging information, and source commit. It is retained for 14 days and is not an installable phone release.
 
