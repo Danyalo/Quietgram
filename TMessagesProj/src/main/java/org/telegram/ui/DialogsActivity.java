@@ -1787,6 +1787,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
 
         private boolean canFolderPullToArchive() {
+            if (true) {
+                return false; // Quietgram: folder tabs must not reveal or open Archive.
+            }
             return (parentPage.dialogsType == 7 || parentPage.dialogsType == 8)
                 && folderId == 0
                 && !searchIsShowed
