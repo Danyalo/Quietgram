@@ -24,5 +24,5 @@ old_tip=$(git rev-parse HEAD)
 git branch "$candidate" "$old_tip"
 git rebase --onto "$new_base" "$old_base" "$candidate"
 git range-diff "$old_base..$old_tip" "$new_base..$candidate"
-echo 'Candidate prepared. Review new UI entry points and publishing guards, update provenance/version code, and run APK/phone checks.'
+echo 'Candidate prepared. Run scripts/quietgram-audit.sh OLD NEW to review new UI entry points and publishing guards, update provenance/version code, and run APK/phone checks.'
 echo 'The previous branch and all published tags are unchanged. Nothing was pushed.'
