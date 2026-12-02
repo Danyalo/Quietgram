@@ -16,7 +16,7 @@ The OS-facing app label is a Gradle-generated `quietgram_app_name` resource. Kee
 
 ## Versioning and signing
 
-Pass `-PQUIETGRAM_VERSION_CODE=N` when preparing a release. This is the final Android versionCode without upstream's ABI multipliers. The initial candidate uses 1. Increase this value for every published APK, including rebuilds of the same upstream version. Its versionName combines the upstream version with `-quietgram.N`. Record published codes in release notes; do not derive them solely from a workflow run number.
+The release version code lives in `quietgram/version-code.txt`; Gradle and the APK workflow both read it, so bumping a release is a one-line commit. `-PQUIETGRAM_VERSION_CODE=N` still overrides it for local experiments. This is the final Android versionCode without upstream's ABI multipliers. Increase this value for every published APK, including rebuilds of the same upstream version. Its versionName combines the upstream version with `-quietgram.N`. Record published codes in release notes; do not derive them solely from a workflow run number.
 
 Unsigned builds are the default. The public upstream test signing key is explicitly removed from Quietgram's release configuration. A real signed build must supply `RELEASE_KEYSTORE_FILE`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_PASSWORD`, and `RELEASE_KEY_ALIAS` as Gradle project properties. The private signing key must remain consistent across phone updates and must have a secure backup before the first release.
 
@@ -41,7 +41,7 @@ This checks the manifest and resources without compiling native dependencies or 
 ./gradlew --no-daemon \
   :TMessagesProj_App:processAfatFd_v8aReleaseManifest \
   :TMessagesProj_App:processAfatFd_v8aReleaseResources \
-  -Parm64-v8a -PQUIETGRAM_VERSION_CODE=1 -x buildNativeDeps
+  -Parm64-v8a -x buildNativeDeps
 ```
 
 A full APK additionally requires all native submodules and the host tools listed in upstream BUILDING.md. CI deliberately builds only ARM64 with `ABIS=arm64-v8a`, then disables the redundant Gradle `buildNativeDeps` task after prebuilding the required libraries.

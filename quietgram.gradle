@@ -1,5 +1,7 @@
 // Keep packaging overrides separate from the upstream UI/notification code.
-def quietgramCode = providers.gradleProperty('QUIETGRAM_VERSION_CODE').getOrElse('1')
+// The committed version code is the single source of truth; -PQUIETGRAM_VERSION_CODE overrides it for local experiments.
+def quietgramCode = providers.gradleProperty('QUIETGRAM_VERSION_CODE')
+        .getOrElse(rootProject.file('quietgram/version-code.txt').text.trim())
 if (!(quietgramCode ==~ /[1-9][0-9]*/) || quietgramCode.toLong() > 2100000000L) {
     throw new GradleException('QUIETGRAM_VERSION_CODE must be between 1 and 2100000000')
 }
