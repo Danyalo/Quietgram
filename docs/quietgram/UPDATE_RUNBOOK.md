@@ -151,6 +151,20 @@ Quietgram based on Forkgram **NEW**: global Search and Archive UI access stay di
 Unsigned build: CI run [RUN_ID](https://github.com/Danyalo/Quietgram/actions/runs/RUN_ID). Signed locally with the Quietgram release key.
 ```
 
+## 9. Delete the candidate branch
+
+Once the release is published, the release tag and `quietgram` hold everything on the candidate branch. Check that, then delete it locally and on GitHub:
+
+```sh
+git fetch origin
+test "$(git rev-parse quietgram-update-NEW)" = "$(git rev-parse quietgram-vNEW-N^{commit})"
+git merge-base --is-ancestor quietgram-update-NEW origin/quietgram
+git push origin --delete quietgram-update-NEW
+git branch -D quietgram-update-NEW
+```
+
+Keep the `quietgram-OLD` backup from step 7: it is the only ref holding the old, pre-rebase patch tip. The remaining branches should be `quietgram`, `dev` and one `quietgram-OLD` backup per past update.
+
 ## Pitfalls seen in past updates
 
 - **Submodule-pinned toolchains.** Forkgram 13 added `TMessagesProj/jni/wallet-engine`, whose `rust-toolchain.toml` pins Rust 1.96.1; targets added to `stable` are invisible to it, failing with `missing Rust Android targets`. The APK workflow now reads that file. When a native build fails after an update, compare the setup steps in upstream's `.github/workflows/tandroid.yml` with `quietgram-apk.yml`.
