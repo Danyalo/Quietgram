@@ -9,11 +9,11 @@ jobs:
     name: Deploy
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3.1.0
+      - uses: actions/checkout@v7
         with:
           submodules: true
 
-      - uses: robinraju/release-downloader@v1.3
+      - uses: robinraju/release-downloader@v1.13
         with:
           repository: ${{ github.repository }}
           latest: true
@@ -96,7 +96,7 @@ jobs:
 
           echo "VERSION_CODE=${versionCode}" >> $GITHUB_ENV
 
-      - uses: actions/github-script@v6.3.3
+      - uses: actions/github-script@v9
         env:
           RELEASE_ID: ${{ github.event.release.id }}
         with:
