@@ -61,7 +61,10 @@ for wf in .github/workflows/*.yml; do
             if (job != "" && !guarded) print job
             job = $1; sub(":", "", job); guarded = 0; next
         }
-        injobs && /^    if:/ && /forkgram\/TelegramAndroid/ { guarded = 1 }
+        # A job-level `if:` may continue on more-indented lines (`if: >-`).
+        injobs && /^    if:/ { inif = 1; if (/forkgram\/TelegramAndroid/) guarded = 1; next }
+        injobs && inif && /^      / { if (/forkgram\/TelegramAndroid/) guarded = 1; next }
+        { inif = 0 }
         END { if (job != "" && !guarded) print job }
     ' "$wf")
     for job in $result; do
