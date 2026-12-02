@@ -21,17 +21,17 @@ jobs:
       ABIS: arm64-v8a
       JOBS: '4'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
           cache-disabled: true
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
         with:
           packages: 'platforms;android-36 build-tools;36.0.0 ndk;27.2.12479018 cmake;3.22.1'
       - name: Install native build tools
@@ -92,7 +92,7 @@ jobs:
             echo 'Candidate unexpectedly has a signature; refusing to upload.'
             exit 1
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         # Preserve the binary for diagnosis if packaging inspection fails.
         if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
         with:
