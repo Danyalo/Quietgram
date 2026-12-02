@@ -2,13 +2,15 @@
 
 An unofficial [Forkgram](https://github.com/forkgram/TelegramAndroid) fork for Android. The intended changes hide global Search and Archive UI access while preserving ordinary messaging and Forkgram notifications.
 
-**Work in progress: no installable Quietgram release yet.** Individual archived chats may still open through links, notifications, forwarded messages, and custom chat folders. This project intentionally does not block individual chats.
+Signed ARM64 APKs are published on [Releases](https://github.com/Danyalo/Quietgram/releases) and can be tracked with Obtainium. Individual archived chats may still open through links, notifications, forwarded messages, and custom chat folders. This project intentionally does not block individual chats.
 
 - [Project checklist](docs/quietgram/TODO.md)
 - [Upstream base and update procedure](docs/quietgram/UPSTREAM.md)
 - [Release and phone checks](docs/quietgram/RELEASE_CHECKLIST.md)
+- [Step-by-step update and release runbook](docs/quietgram/UPDATE_RUNBOOK.md)
+- [Version codes and releases](docs/quietgram/RELEASES.md)
 
-The original license and attribution remain below. The original download links refer to Forkgram, not Quietgram. Inherited publishing workflows are restricted to the upstream repository; Quietgram releases will use a separate workflow.
+The original license and attribution remain below. The original download links refer to Forkgram, not Quietgram. Inherited publishing workflows are restricted to the upstream repository; Quietgram releases use a separate workflow.
 
 ---
 
