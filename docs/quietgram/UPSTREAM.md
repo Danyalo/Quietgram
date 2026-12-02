@@ -15,11 +15,13 @@ Keep project setup, app identity, Search restrictions, and Archive restrictions 
 
 ## Preparing an update
 
+For exact commands, see [UPDATE_RUNBOOK.md](UPDATE_RUNBOOK.md). This section is the policy behind it.
+
 1. Fetch `upstream` with its tags and choose an actual stable release, not a moving development head.
 2. Record the current patch tip and base commit. Create a candidate branch from the patch tip.
 3. Run `git rebase --onto NEW_BASE OLD_BASE candidate`, substituting exact commits.
 4. Review conflicts and use `git range-diff OLD_BASE..OLD_TIP NEW_BASE..candidate` to compare the patches.
-5. Review new Search and Archive entry points even when there are no conflicts. Confirm inherited publishing jobs remain restricted to upstream.
+5. Review new Search and Archive entry points even when there are no conflicts (`bash scripts/quietgram-audit.sh OLD NEW`). Confirm inherited publishing jobs remain restricted to upstream.
 6. Run build checks and the phone checklist. Update this document with the new base and commit the provenance change.
 7. Publish a new immutable source tag and signed APK only after validation.
 
