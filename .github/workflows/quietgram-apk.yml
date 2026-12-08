@@ -38,11 +38,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build meson nasm yasm gperf pkg-config
-          rustup target add --toolchain stable aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
-          # wallet-engine pins its own toolchain in rust-toolchain.toml; install that version with the ARM64 target.
-          wallet_rust="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' TMessagesProj/jni/wallet-engine/rust-toolchain.toml)"
-          test -n "$wallet_rust"
-          rustup toolchain install "$wallet_rust" -t aarch64-linux-android
+          # Each Rust crate the prebuild scripts compile pins its own toolchain in rust-toolchain.toml
+          # (the same list as upstream's tandroid.yml); install each pinned version with the ARM64 target.
+          for crate in TMessagesProj/jni/{rust-bundle,wallet-engine,twidget/rust,twidget/client}; do
+            channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' "$crate/rust-toolchain.toml")"
+            test -n "$channel"
+            rustup toolchain install "$channel" --profile minimal -t aarch64-linux-android
+          done
       - name: Build pinned native dependencies
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
