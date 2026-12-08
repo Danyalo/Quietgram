@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Fetch pinned Java submodules
-        run: git submodule update --init --depth=1 TMessagesProj/lib/jlatexmath TMessagesProj_Modules/media
+        run: git submodule update --init --depth=1 TMessagesProj_Modules/jlatexmath TMessagesProj_Modules/media
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

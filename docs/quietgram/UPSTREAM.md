@@ -35,6 +35,6 @@ The helper refuses a dirty tree or an existing candidate branch, preserves the p
 
 ## Build baseline
 
-Upstream requests Gradle 8.13, SDK 36, Build Tools 36.0.0, NDK 27.2.12479018, and CMake 3.22.1. Its current CI uses JDK 17. Native dependencies and all submodules are needed for an APK; Java configuration checks require at least the `TMessagesProj/lib/jlatexmath` and `TMessagesProj_Modules/media` submodules.
+Upstream requests Gradle 8.13, SDK 36, Build Tools 36.0.0, NDK 27.2.12479018, and CMake 3.22.1. Its current CI uses JDK 17. Native dependencies and all submodules are needed for an APK; Java configuration checks require at least the `TMessagesProj_Modules/jlatexmath` and `TMessagesProj_Modules/media` submodules.
 
 The checked-in upstream test keystore is public. It is suitable only for disposable build checks. It must not sign Quietgram phone releases. The final release needs its own application ID, icon, project-specific Telegram API credentials, and a backed-up private signing key. These remain checklist items until the baseline build is working.
