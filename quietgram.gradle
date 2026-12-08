@@ -7,6 +7,10 @@ if (!(quietgramCode ==~ /[1-9][0-9]*/) || quietgramCode.toLong() > 2100000000L) 
 }
 
 android {
+    // AGP 9 turns resValue generation off by default; the app label below needs it.
+    buildFeatures {
+        resValues = true
+    }
     defaultConfig {
         applicationId 'io.github.danyalo.quietgram'
         // Generated resValues stay outside upstream's asset-string discard rules.
