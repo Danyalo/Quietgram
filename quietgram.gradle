@@ -29,10 +29,14 @@ android {
         }
     }
     sourceSets.release.manifest.srcFile rootProject.file('quietgram/AndroidManifest.xml')
-    applicationVariants.all { variant ->
-        variant.outputs.all { output ->
-            // An independent counter avoids upstream's ABI/version multipliers.
-            output.versionCodeOverride = quietgramCode.toInteger()
+}
+
+// An independent counter avoids upstream's ABI/version multipliers. This file is applied after
+// org.telegram.build-app-plugin, so this callback runs after the plugin's and overrides its version code.
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.outputs.each { output ->
+            output.versionCode.set(quietgramCode.toInteger())
         }
     }
 }
