@@ -231,6 +231,7 @@ jobs:
       contents: read
       attestations: read
     if: >-
+      github.repository == 'forkgram/TelegramAndroid' &&
       cancelled() == false && github.ref == 'refs/heads/dev' &&
       ((github.event_name == 'workflow_dispatch' && inputs.mode == 'announce-stable') ||
        (github.event_name == 'push' && needs.build.outputs.mode == 'release' &&
@@ -439,6 +440,7 @@ jobs:
   recover-stable-13-3-1:
     name: Recover signed stable APK 13.3.1.0
     if: >-
+      github.repository == 'forkgram/TelegramAndroid' &&
       github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/dev' &&
       contains(fromJSON('["stable-13-3-1-preflight", "stable-13-3-1-publish"]'), inputs.mode)
@@ -513,7 +515,7 @@ jobs:
   release-recovered-13-3-1:
     name: Create GitHub draft for recovered 13.3.1.0
     needs: recover-stable-13-3-1
-    if: inputs.mode == 'stable-13-3-1-publish'
+    if: github.repository == 'forkgram/TelegramAndroid' && inputs.mode == 'stable-13-3-1-publish'
     runs-on: ubuntu-24.04
     permissions:
       actions: read
