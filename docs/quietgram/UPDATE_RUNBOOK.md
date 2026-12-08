@@ -168,5 +168,7 @@ Keep the `quietgram-OLD` backup from step 7: it is the only ref holding the old,
 ## Pitfalls seen in past updates
 
 - **Submodule-pinned toolchains.** Forkgram 13 added `TMessagesProj/jni/wallet-engine`, whose `rust-toolchain.toml` pins Rust 1.96.1; targets added to `stable` are invisible to it, failing with `missing Rust Android targets`. The APK workflow now reads that file. When a native build fails after an update, compare the setup steps in upstream's `.github/workflows/tandroid.yml` with `quietgram-apk.yml`.
+- **AGP 9 (Forkgram 13.4).** The old `applicationVariants` API is gone and `resValue` is off by default; `quietgram.gradle` sets the version code in `androidComponents.onVariants` and enables `buildFeatures.resValues`. Upstream's build plugin computes `versionCode * 10 + flavor digit`, which Quietgram's callback overrides; `packaging.txt` must still show the plain code.
+- **Maven Central 429s.** `Received status code 429 from server: Too Many Requests` while resolving `build-logic-settings` is rate limiting of the runner, not a build bug; rerun the workflow.
 - **zsh variable modifiers.** In zsh, `$old:refs/...` is parsed as `$old` with the `:r` modifier, mangling the refspec. Always write `"${old}:refs/..."`.
 - **Stale "pending" runs.** Workflow runs of inherited jobs that are skipped by their repository guard can show as pending or skipped; they are not Quietgram failures.
