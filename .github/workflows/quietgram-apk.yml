@@ -34,15 +34,20 @@ jobs:
       - uses: android-actions/setup-android@v4
         with:
           packages: 'platforms;android-36 build-tools;36.0.0 ndk;27.2.12479018 cmake;3.22.1'
+      - name: Check the Gradle build configuration
+        # Fails in about a minute on build-file errors, before the long native build. Also fills the
+        # dependency cache, so a rate limit is retried here rather than after the native build.
+        run: scripts/quietgram-gradle.sh --no-daemon :TMessagesProj_App:assembleAfatFd_v8aRelease -Parm64-v8a -x buildNativeDeps --dry-run
       - name: Install native build tools
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build meson nasm yasm gperf pkg-config
-          # Each Rust crate the prebuild scripts compile pins its own toolchain in rust-toolchain.toml
-          # (the same list as upstream's tandroid.yml); install each pinned version with the ARM64 target.
-          for crate in TMessagesProj/jni/{rust-bundle,wallet-engine,twidget/rust,twidget/client}; do
-            channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' "$crate/rust-toolchain.toml")"
-            test -n "$channel"
+          # Every Rust crate pins its toolchain in rust-toolchain.toml; install each pinned version with the ARM64
+          # target, found from the checkout so new or moved crates need no edit here.
+          channels="$(find TMessagesProj/jni -name rust-toolchain.toml -not -path '*/target/*' \
+            -exec sed -n 's/^channel *= *"\(.*\)"/\1/p' {} + | sort -u)"
+          test -n "$channels"
+          for channel in $channels; do
             rustup toolchain install "$channel" --profile minimal -t aarch64-linux-android
           done
       - name: Build pinned native dependencies
@@ -68,7 +73,7 @@ jobs:
           print('Telegram API secret formats validated; values are not printed.')
           # Command-line project properties override the upstream zero placeholders.
           result = subprocess.run([
-              './gradlew', '--no-daemon', ':TMessagesProj_App:assembleAfatFd_v8aRelease',
+              'scripts/quietgram-gradle.sh', '--no-daemon', ':TMessagesProj_App:assembleAfatFd_v8aRelease',
               '-Parm64-v8a', '-x', 'buildNativeDeps',
               '-PAPP_ID=' + app_id, '-PAPP_HASH=' + app_hash,
               '-PCHECK_UPDATES=0',

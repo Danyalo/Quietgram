@@ -78,15 +78,19 @@ Commit both together.
 
 Pushing a candidate branch does not trigger the Quietgram workflows (they run on `quietgram` pushes, pull requests and manual dispatch), so start them explicitly:
 
+Start the Java check first; it fails in a few minutes on most build-file errors that would otherwise cost an APK run.
+
 ```sh
 git push origin quietgram-update-NEW
 gh workflow run quietgram-java.yml -R Danyalo/Quietgram --ref quietgram-update-NEW
+gh run list -R Danyalo/Quietgram -w quietgram-java.yml -L 1         # get the run id
+gh run watch RUN_ID -R Danyalo/Quietgram --exit-status --interval 60
 gh workflow run quietgram-apk.yml  -R Danyalo/Quietgram --ref quietgram-update-NEW
-gh run list -R Danyalo/Quietgram -w quietgram-apk.yml -L 1          # get the run id
+gh run list -R Danyalo/Quietgram -w quietgram-apk.yml -L 1
 gh run watch RUN_ID -R Danyalo/Quietgram --exit-status --interval 120
 ```
 
-The Java check takes a few minutes and the APK build about 25–30 minutes. On failure:
+The Java check takes a few minutes and the APK build about 25–30 minutes; the APK workflow's first Gradle step is a configuration dry run, so build-file errors fail there within minutes. Both workflows run Gradle through `scripts/quietgram-gradle.sh`, which retries Maven Central rate limits (HTTP 429). On failure:
 
 ```sh
 gh run view RUN_ID -R Danyalo/Quietgram --log-failed | grep -iE "error|what went wrong" | head -40
@@ -94,18 +98,13 @@ gh run view RUN_ID -R Danyalo/Quietgram --log-failed | grep -iE "error|what went
 
 ## 6. Download, verify and sign
 
+From the candidate branch, with the APK run id and the previous upstream tag:
+
 ```sh
-mkdir -p ../release-NEW
-gh run download RUN_ID -R Danyalo/Quietgram -n Quietgram-arm64-unsigned -D ../release-NEW/candidate
-cd ../release-NEW
-cat candidate/source-commit.txt                    # must equal the candidate branch tip
-shasum -a 256 -c candidate/SHA256SUMS
-grep -E "^package|application-label:|native-code" candidate/packaging.txt
-python3 -I ../repo/scripts/quietgram-sign.py candidate/Quietgram-arm64-unsigned.apk \
-  ../signing "$PWD/Quietgram-arm64.apk" --sdk "$ANDROID_HOME"
+bash scripts/quietgram-release.sh RUN_ID OLD
 ```
 
-`packaging.txt` must show `io.github.danyalo.quietgram`, the new `versionCode` and `versionName` `NEW-quietgram.N`, label `Quietgram` and `arm64-v8a`. The signer must report certificate SHA-256 `94053625d551a1558bffa4d6e2a104ca9df8d55ba482b15c9fa3c48fc4211989`; a different certificate cannot update existing installs. Never print or commit anything from `signing/`.
+It checks that the run succeeded on the checked-out commit, downloads the candidate to `../release-VERSION/`, verifies the checksum, package name, version code and name, label and ABI, signs with `../signing` and refuses a certificate other than `94053625d551a1558bffa4d6e2a104ca9df8d55ba482b15c9fa3c48fc4211989` (a different certificate cannot update existing installs). It drafts `notes.md` and prints the exact commands for steps 7–9 and the `RELEASES.md` row. Replace the `TODO` under "Changes since OLD" in `notes.md` with the rebase notes, neutralized entry points and build fixes. Never print or commit anything from `signing/`.
 
 ## 7. Move the `quietgram` branch
 
@@ -133,24 +132,6 @@ gh release create quietgram-vNEW-N -R Danyalo/Quietgram --verify-tag \
 
 Tags are immutable: never move or delete a published one. Attach exactly one APK so Obtainium's filter selects it. Ask the owner whether to publish as a full release or `--prerelease` (Obtainium skips prereleases) until the phone checks in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) pass. Then add a row to [RELEASES.md](RELEASES.md).
 
-`notes.md` template:
-
-```markdown
-Quietgram based on Forkgram **NEW**: global Search and Archive UI access stay disabled.
-
-- **Version:** `NEW-quietgram.N` (versionCode **N**)
-- **Source tag:** `quietgram-vNEW-N` → `<full source SHA>`
-- **Upstream base:** [forkgram/TelegramAndroid NEW](https://github.com/forkgram/TelegramAndroid/releases/tag/NEW) → `<NEW_BASE>`
-- **APK:** `Quietgram-arm64.apk` (ARM64 only)
-- **APK SHA-256:** `<from Quietgram-arm64.sha256>`
-- **Signing certificate SHA-256:** `94053625d551a1558bffa4d6e2a104ca9df8d55ba482b15c9fa3c48fc4211989`
-
-### Changes since OLD
-- <rebase notes, new entry points neutralized, build fixes>
-
-Unsigned build: CI run [RUN_ID](https://github.com/Danyalo/Quietgram/actions/runs/RUN_ID). Signed locally with the Quietgram release key.
-```
-
 ## 9. Delete the candidate branch
 
 Once the release is published, the release tag and `quietgram` hold everything on the candidate branch. Check that, then delete it locally and on GitHub:
@@ -167,8 +148,7 @@ Keep the `quietgram-OLD` backup from step 7: it is the only ref holding the old,
 
 ## Pitfalls seen in past updates
 
-- **Submodule-pinned toolchains.** Forkgram 13 added `TMessagesProj/jni/wallet-engine`, whose `rust-toolchain.toml` pins Rust 1.96.1; targets added to `stable` are invisible to it, failing with `missing Rust Android targets`. The APK workflow now reads that file. When a native build fails after an update, compare the setup steps in upstream's `.github/workflows/tandroid.yml` with `quietgram-apk.yml`.
+- **Submodule-pinned toolchains.** Forkgram 13 added `TMessagesProj/jni/wallet-engine`, whose `rust-toolchain.toml` pins Rust 1.96.1; targets added to `stable` are invisible to it, failing with `missing Rust Android targets`. The APK workflow installs every toolchain pinned by a `rust-toolchain.toml` under `TMessagesProj/jni`, and the Java check fetches every submodule outside `TMessagesProj/jni` from `.gitmodules`. When a native build fails after an update, compare the setup steps in upstream's `.github/workflows/tandroid.yml` with `quietgram-apk.yml`.
 - **AGP 9 (Forkgram 13.4).** The old `applicationVariants` API is gone and `resValue` is off by default; `quietgram.gradle` sets the version code in `androidComponents.onVariants` and enables `buildFeatures.resValues`. Upstream's build plugin computes `versionCode * 10 + flavor digit`, which Quietgram's callback overrides; `packaging.txt` must still show the plain code.
-- **Maven Central 429s.** `Received status code 429 from server: Too Many Requests` while resolving `build-logic-settings` is rate limiting of the runner, not a build bug; rerun the workflow.
 - **zsh variable modifiers.** In zsh, `$old:refs/...` is parsed as `$old` with the `:r` modifier, mangling the refspec. Always write `"${old}:refs/..."`.
 - **Stale "pending" runs.** Workflow runs of inherited jobs that are skipped by their repository guard can show as pending or skipped; they are not Quietgram failures.

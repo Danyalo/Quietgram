@@ -21,7 +21,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Fetch pinned Java submodules
-        run: git submodule update --init --depth=1 TMessagesProj_Modules/jlatexmath TMessagesProj_Modules/media
+        # Every submodule outside the native jni tree, read from .gitmodules so upstream moves need no edit here.
+        run: |
+          git config -f .gitmodules --get-regexp '\.path$' | awk '{print $2}' | grep -v '^TMessagesProj/jni/' \
+            | xargs git submodule update --init --depth=1 --
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -33,4 +36,4 @@ jobs:
       - name: Compile patched sources
         # This checks Java/Kotlin/resources without native linking, signing,
         # private API credentials, or creating a phone-installable APK.
-        run: ./gradlew --no-daemon :TMessagesProj:compileReleaseJavaWithJavac -x buildNativeDeps
+        run: scripts/quietgram-gradle.sh --no-daemon :TMessagesProj:compileReleaseJavaWithJavac -x buildNativeDeps
