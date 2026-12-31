@@ -1,10 +1,10 @@
 # Upstream base and updates
 
 - Repository: https://github.com/forkgram/TelegramAndroid
-- Stable release: `13.4.7.0`
-- Base commit: `e8c7c4ae77e416a228eeebb79f77b83b786fbffe`
-- Release: https://github.com/forkgram/TelegramAndroid/releases/tag/13.4.7.0
-- Verified: 2026-12-09
+- Stable release: `13.5.0.0`
+- Base commit: `e9692ccaa83d6f3a2723fa72111074f475491232`
+- Release: https://github.com/forkgram/TelegramAndroid/releases/tag/13.5.0.0
+- Verified: 2026-12-31
 - Project: Quietgram
 
 ## Git layout
